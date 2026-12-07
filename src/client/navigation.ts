@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { settings, locale } from './domain';
 import type { View } from './types';
+import { postingRanges, type PostingRange } from './features/jobs/posting-date';
 const ui = settings.ui;
 export const defaultView: View = {
   page: 'jobs',
   tab: ui.defaults.decision as View['tab'],
   query: '',
+  posted: 'all',
   sort: ui.defaults.sort,
   sortDirection: ui.sortOptions.find((s) => s.id === ui.defaults.sort)!.direction,
   minimum: ui.defaults.minimumFit,
@@ -26,6 +28,9 @@ function readView(): View {
       ? ((tab === 'archive' ? 'passed' : tab) as View['tab'])
       : defaultView.tab,
     query: (p.get('q') || '').slice(0, 500),
+    posted: Object.hasOwn(postingRanges, p.get('posted') || '')
+      ? (p.get('posted') as PostingRange)
+      : defaultView.posted,
     sort,
     sortDirection: ['asc', 'desc'].includes(p.get('direction') || '')
       ? p.get('direction')!
@@ -44,6 +49,7 @@ function viewURL(view: View) {
     ['q', view.query, ''],
     ['sort', view.sort, defaultView.sort],
     ['direction', view.sortDirection, ui.sortOptions.find((s) => s.id === view.sort)!.direction],
+    ['posted', view.posted, defaultView.posted],
     ['fit', view.minimum, defaultView.minimum],
   ])
     value === fallback
@@ -63,7 +69,7 @@ export function useNavigation(leaveEditor: React.RefObject<() => boolean>) {
       next = { ...previous, ...patch };
     const u = viewURL(next);
     if (u.href !== location.href) {
-      const onlyQuery = ['page', 'tab', 'sort', 'sortDirection', 'minimum'].every(
+      const onlyQuery = ['page', 'tab', 'sort', 'sortDirection', 'minimum', 'posted'].every(
         (k) => next[k as keyof View] === previous[k as keyof View],
       );
       history[onlyQuery ? 'replaceState' : 'pushState'](null, '', u);

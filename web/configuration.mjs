@@ -148,6 +148,12 @@ export const settings = {
         direction: 'desc',
       },
       {
+        id: 'posted',
+        label: 'Newest posting',
+        description: 'Newest known posting date',
+        direction: 'desc',
+      },
+      {
         id: 'score',
         label: 'Highest fit',
         description: 'Highest fit, then search',
@@ -631,6 +637,16 @@ export const settings = {
         'Some fields changed elsewhere. Compare them below; your draft is kept.',
       'Choices applied to your draft. Review it, then save.':
         'Choices applied to your draft. Review it, then save.',
+      'Known posting date': 'Known posting date',
+      'Any date': 'Any date',
+      'All known posting dates': 'All known posting dates',
+      'Past 7 days': 'Past 7 days',
+      'Past 30 days': 'Past 30 days',
+      'Past 60 days': 'Past 60 days',
+      'Newest posting': 'Newest posting',
+      'Newest known posting date': 'Newest known posting date',
+      'No matching posting dates': 'No matching posting dates',
+      'Clear posting date filter': 'Clear posting date filter',
     },
     'zh-TW': {
       'View full research': '完整搜尋紀錄',
@@ -983,6 +999,16 @@ export const settings = {
       'Some fields changed elsewhere. Compare them below; your draft is kept.':
         '部分欄位已在其他地方變更。草稿已保留，請在下方比對。',
       'Choices applied to your draft. Review it, then save.': '選擇已套用到草稿，請確認後儲存。',
+      'Known posting date': '已知上架時間',
+      'Any date': '不限',
+      'All known posting dates': '所有已知上架日期',
+      'Past 7 days': '近 7 天',
+      'Past 30 days': '近 30 天',
+      'Past 60 days': '近 60 天',
+      'Newest posting': '最新上架優先',
+      'Newest known posting date': '依已知上架日期由新到舊',
+      'No matching posting dates': '沒有符合目前篩選條件的已知上架職缺',
+      'Clear posting date filter': '清除上架時間篩選',
     },
   },
 };

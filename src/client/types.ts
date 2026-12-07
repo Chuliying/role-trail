@@ -1,3 +1,4 @@
+import type { PostingRange } from './features/jobs/posting-date';
 export type Decision = 'review' | 'shortlisted' | 'applied' | 'passed';
 export type Page = 'jobs' | 'tasks' | 'research' | 'profile';
 export type DetailTab = 'jd' | 'fit' | 'preparation';
@@ -8,6 +9,7 @@ export interface View {
   sort: string;
   sortDirection: string;
   minimum: number;
+  posted: PostingRange;
   limit: number;
 }
 export interface Fact {

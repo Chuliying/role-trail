@@ -107,3 +107,56 @@ test('applying filters preserves a Back navigation made while the dialog is open
   await expect(page).toHaveURL(/q=Engineer/);
   await expect(page.locator('.tabs .active')).toContainText('To Review');
 });
+
+test('known posting dates use original publication and profile calendar days', async ({ page }) => {
+  const state = demoActions().reduce(transition, emptyState());
+  await page.clock.setFixedTime(new Date('2026-12-06T17:00:00Z'));
+  state.profile.timezone = 'Asia/Taipei';
+  state.reviews = {};
+  const jobs = [
+    ['older', 'posted', '2026-10-15'],
+    ['boundary', 'posted', '2026-12-01'],
+    ['today', 'posted', '2026-12-07'],
+    ['updated', 'updated', '2026-12-07'],
+    ['reposted', 'reposted', '2026-12-07'],
+    ['unknown', 'unknown', null],
+    ['prior week', 'posted', '2026-11-30'],
+  ];
+  state.jobs = jobs.map(([title, kind, date], i) => ({
+    ...state.jobs[0],
+    id: 'example-' + i,
+    title,
+    posting: { kind, date },
+    searchedAt: '2026-12-07T00:00:00Z',
+    checks: [],
+    expiresAt: null,
+    availability: { status: 'open' },
+  }));
+  await page.route('**/api/state', (r) => r.fulfill({ json: state }));
+  await page.goto('/');
+  const toggle = page.locator('#filter-toggle');
+  const titles = page.locator('.job-title');
+  await toggle.click();
+  const filter = page.getByLabel('Known posting date');
+  await expect(filter).toBeVisible({ timeout: 1500 });
+  await filter.selectOption('7');
+  await page.getByLabel('Sort opportunities').selectOption('posted');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(titles).toHaveText(['today', 'boundary']);
+  await page.reload();
+  await expect(titles).toHaveText(['today', 'boundary']);
+  await toggle.click();
+  await filter.selectOption('known');
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(titles).toHaveText(['today', 'boundary', 'prior week', 'older']);
+  await page.goBack();
+  await expect(titles).toHaveText(['today', 'boundary']);
+  await toggle.click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(titles).toHaveCount(7);
+  await page.goto('/?posted=7&q=older');
+  await expect(page.getByRole('heading', { name: 'No matching posting dates' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear posting date filter' }).click();
+  await expect(titles).toHaveText(['older']);
+});
