@@ -136,6 +136,21 @@ test('known posting dates use original publication and profile calendar days', a
   await page.goto('/');
   const toggle = page.locator('#filter-toggle');
   const titles = page.locator('.job-title');
+  const header = page.getByRole('columnheader', { name: 'Posting date', exact: true });
+  await expect(header).toBeVisible({ timeout: 1500 });
+  const postingCell = (title) =>
+    page
+      .locator('.job-row')
+      .filter({ has: page.getByRole('button', { name: title, exact: true }) })
+      .locator('.posting-date');
+  await expect(postingCell('boundary')).toHaveText('2026-12-01');
+  for (const title of ['updated', 'reposted', 'unknown'])
+    await expect(postingCell(title)).toHaveText('Unknown');
+  await header.getByRole('button').click();
+  await expect(header).toHaveAttribute('aria-sort', 'descending');
+  await expect(titles.first()).toHaveText('today');
+  await header.getByRole('button').click();
+  await expect(titles.first()).toHaveText('older');
   await toggle.click();
   const filter = page.getByLabel('Known posting date');
   await expect(filter).toBeVisible({ timeout: 1500 });

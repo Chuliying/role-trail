@@ -124,6 +124,7 @@ function DecisionSelect({ job }: { job: Job }) {
 }
 export function JobRow({ job: j }: { job: Job }) {
   const { state, staleResumes, showJob, date } = useWorkspace(),
+    posted = originalPostingDate(j),
     r = latestResume(state!, j.id),
     dec = state!.reviews[j.id]?.status || 'review';
   return (
@@ -133,7 +134,7 @@ export function JobRow({ job: j }: { job: Job }) {
         <Button className="job-title" onClick={() => showJob(j.id)}>
           {j.title}
         </Button>
-        {j.posting.date ? (
+        {j.posting.date && j.posting.kind !== 'posted' ? (
           <div className="meta">{t(j.posting.kind) + ': ' + j.posting.date}</div>
         ) : null}
         <div className="job-summary">
@@ -157,6 +158,13 @@ export function JobRow({ job: j }: { job: Job }) {
         <Score job={j} />
       </td>
       <td>{j.remoteMode !== 'unknown' ? <Badge label={j.remoteMode} /> : null}</td>
+      <td className="posting-date">
+        {posted ? (
+          <time dateTime={posted}>{posted}</time>
+        ) : (
+          <span className="muted">{t('Unknown')}</span>
+        )}
+      </td>
       <td>
         <time dateTime={j.searchedAt} title={date(j.searchedAt)}>
           {date(j.searchedAt, true)}
@@ -268,6 +276,7 @@ export function Jobs() {
                   <SortHeader sortKey="company" label="Role / company" />
                   <SortHeader sortKey="score" label="Fit" />
                   <th>{t('Work mode')}</th>
+                  <SortHeader sortKey="posted" label="Posting date" />
                   <SortHeader sortKey="recent" label="Searched" />
                   <th>{t('Next step')}</th>
                 </tr>

@@ -133,15 +133,18 @@ body {
     width: auto;
   }
   .job-table th:nth-child(2) {
-    width: 120px;
+    width: 100px;
   }
   .job-table th:nth-child(3) {
-    width: 160px;
+    width: 126px;
   }
   .job-table th:nth-child(4) {
-    width: 130px;
+    width: 136px;
   }
   .job-table th:nth-child(5) {
+    width: 124px;
+  }
+  .job-table th:last-child {
     width: 226px;
   }
   .job-table td,
@@ -152,7 +155,7 @@ body {
     padding-inline: 10px;
   }
   .job-table th:nth-child(3),
-  .job-table th:nth-child(5) {
+  .job-table th:last-child {
     padding-inline: 20px;
   }
   .job-row .company {
@@ -173,7 +176,7 @@ body {
   }
 }
 @media (min-width: 1000px) {
-  .job-table th:nth-child(5) {
+  .job-table th:last-child {
     width: 326px;
   }
   .row-actions {
@@ -306,16 +309,35 @@ body {
 }
 
 @media (min-width: 721px) and (max-width: 999px) {
+  .job-table th:has(.sort-control) {
+    padding-inline: 0;
+  }
+  .job-table .sort-control {
+    max-width: 100%;
+    white-space: normal;
+    gap: 4px;
+  }
   .job-table th:nth-child(2) {
-    width: 92px;
+    width: 74px;
   }
   .job-table th:nth-child(3) {
-    width: 110px;
+    width: 85px;
   }
   .job-table th:nth-child(4) {
-    width: 108px;
+    width: 106px;
   }
   .job-table th:nth-child(5) {
+    width: 100px;
+  }
+  .job-table th:last-child {
     width: 202px;
+  }
+}
+
+@media (min-width: 721px) {
+  .job-row .posting-date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    padding-inline: 10px;
   }
 }

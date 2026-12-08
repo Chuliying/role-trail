@@ -637,6 +637,7 @@ export const settings = {
         'Some fields changed elsewhere. Compare them below; your draft is kept.',
       'Choices applied to your draft. Review it, then save.':
         'Choices applied to your draft. Review it, then save.',
+      'Posting date': 'Posting date',
       'Known posting date': 'Known posting date',
       'Any date': 'Any date',
       'All known posting dates': 'All known posting dates',
@@ -999,6 +1000,7 @@ export const settings = {
       'Some fields changed elsewhere. Compare them below; your draft is kept.':
         '部分欄位已在其他地方變更。草稿已保留，請在下方比對。',
       'Choices applied to your draft. Review it, then save.': '選擇已套用到草稿，請確認後儲存。',
+      'Posting date': '上架時間',
       'Known posting date': '已知上架時間',
       'Any date': '不限',
       'All known posting dates': '所有已知上架日期',
