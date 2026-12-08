@@ -125,6 +125,7 @@ function DecisionSelect({ job }: { job: Job }) {
 export function JobRow({ job: j }: { job: Job }) {
   const { state, staleResumes, showJob, date } = useWorkspace(),
     posted = originalPostingDate(j),
+    postingLabel = j.posting.date?.replace(/^\d{4}-(\d{2})-(\d{2})$/, '$1/$2'),
     r = latestResume(state!, j.id),
     dec = state!.reviews[j.id]?.status || 'review';
   return (
@@ -134,16 +135,16 @@ export function JobRow({ job: j }: { job: Job }) {
         <Button className="job-title" onClick={() => showJob(j.id)}>
           {j.title}
         </Button>
-        {j.posting.date && j.posting.kind !== 'posted' ? (
-          <div className="meta">{t(j.posting.kind) + ': ' + j.posting.date}</div>
+        {postingLabel && j.posting.kind !== 'posted' ? (
+          <div className="meta">{t(j.posting.kind) + ': ' + postingLabel}</div>
         ) : null}
         <div className="job-summary">
           <div className="facts">
             <Verification job={j} />
           </div>
           <div className="mobile-dates">
-            {j.posting.date ? (
-              <TimeMark label={t(j.posting.kind)} value={j.posting.date} path={paths.calendar} />
+            {postingLabel ? (
+              <TimeMark label={t(j.posting.kind)} value={postingLabel} path={paths.calendar} />
             ) : null}
             <TimeMark
               label={t('Searched')}
@@ -160,7 +161,7 @@ export function JobRow({ job: j }: { job: Job }) {
       <td>{j.remoteMode !== 'unknown' ? <Badge label={j.remoteMode} /> : null}</td>
       <td className="posting-date">
         {posted ? (
-          <time dateTime={posted}>{posted}</time>
+          <time dateTime={posted}>{postingLabel}</time>
         ) : (
           <span className="muted">{t('Unknown')}</span>
         )}

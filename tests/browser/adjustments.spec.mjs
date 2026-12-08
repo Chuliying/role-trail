@@ -114,7 +114,7 @@ test('known posting dates use original publication and profile calendar days', a
   state.profile.timezone = 'Asia/Taipei';
   state.reviews = {};
   const jobs = [
-    ['older', 'posted', '2026-10-15'],
+    ['older', 'posted', '2025-12-29'],
     ['boundary', 'posted', '2026-12-01'],
     ['today', 'posted', '2026-12-07'],
     ['updated', 'updated', '2026-12-07'],
@@ -143,7 +143,9 @@ test('known posting dates use original publication and profile calendar days', a
       .locator('.job-row')
       .filter({ has: page.getByRole('button', { name: title, exact: true }) })
       .locator('.posting-date');
-  await expect(postingCell('boundary')).toHaveText('2026-12-01');
+  await expect(postingCell('boundary')).toHaveText('12/01');
+  await expect(postingCell('boundary').locator('time')).toHaveAttribute('datetime', '2026-12-01');
+  await expect(postingCell('boundary').locator('+ td')).toHaveText('12/07');
   for (const title of ['updated', 'reposted', 'unknown'])
     await expect(postingCell(title)).toHaveText('Unknown');
   await header.getByRole('button').click();
