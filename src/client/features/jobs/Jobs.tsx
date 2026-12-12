@@ -16,6 +16,7 @@ import {
   TimeMark,
 } from '../../components/controls';
 import { Filters } from './Filters';
+import { originalPostingDate, postingFilter } from './posting-date';
 import { Score } from './Score';
 export function Verification({ job }: { job: Job }) {
   const { showJob } = useWorkspace();
@@ -123,6 +124,8 @@ function DecisionSelect({ job }: { job: Job }) {
 }
 export function JobRow({ job: j }: { job: Job }) {
   const { state, staleResumes, showJob, date } = useWorkspace(),
+    posted = originalPostingDate(j),
+    postingLabel = j.posting.date?.replace(/^\d{4}-(\d{2})-(\d{2})$/, '$1/$2'),
     r = latestResume(state!, j.id),
     dec = state!.reviews[j.id]?.status || 'review';
   return (
@@ -132,16 +135,16 @@ export function JobRow({ job: j }: { job: Job }) {
         <Button className="job-title" onClick={() => showJob(j.id)}>
           {j.title}
         </Button>
-        {j.posting.date ? (
-          <div className="meta">{t(j.posting.kind) + ': ' + j.posting.date}</div>
+        {postingLabel && j.posting.kind !== 'posted' ? (
+          <div className="meta">{t(j.posting.kind) + ': ' + postingLabel}</div>
         ) : null}
         <div className="job-summary">
           <div className="facts">
             <Verification job={j} />
           </div>
           <div className="mobile-dates">
-            {j.posting.date ? (
-              <TimeMark label={t('Opened')} value={j.posting.date} path={paths.calendar} />
+            {postingLabel ? (
+              <TimeMark label={t(j.posting.kind)} value={postingLabel} path={paths.calendar} />
             ) : null}
             <TimeMark
               label={t('Searched')}
@@ -156,6 +159,13 @@ export function JobRow({ job: j }: { job: Job }) {
         <Score job={j} />
       </td>
       <td>{j.remoteMode !== 'unknown' ? <Badge label={j.remoteMode} /> : null}</td>
+      <td className="posting-date">
+        {posted ? (
+          <time dateTime={posted}>{postingLabel}</time>
+        ) : (
+          <span className="muted">{t('Unknown')}</span>
+        )}
+      </td>
       <td>
         <time dateTime={j.searchedAt} title={date(j.searchedAt)}>
           {date(j.searchedAt, true)}
@@ -203,10 +213,12 @@ export function Jobs() {
       : !archived(state, j) && decision === tab;
   };
   const score = (j: Job) => (Number.isFinite(j.assessment?.score) ? j.assessment!.score : -1);
+  const matchesPosting = postingFilter(view.posted, state.profile?.timezone);
   const rows = state.jobs
     .filter(
       (j) =>
         inBucket(j, view.tab) &&
+        matchesPosting(j) &&
         (j.company + ' ' + j.title + ' ' + j.description)
           .toLowerCase()
           .includes(view.query.toLowerCase()) &&
@@ -214,6 +226,11 @@ export function Jobs() {
     )
     .sort((a, b) => {
       const direction = view.sortDirection === 'asc' ? 1 : -1;
+      if (view.sort === 'posted') {
+        const x = originalPostingDate(a),
+          y = originalPostingDate(b);
+        return Number(!x) - Number(!y) || direction * x.localeCompare(y) || score(b) - score(a);
+      }
       if (view.sort === 'score') {
         const x = score(a),
           y = score(b);
@@ -260,6 +277,7 @@ export function Jobs() {
                   <SortHeader sortKey="company" label="Role / company" />
                   <SortHeader sortKey="score" label="Fit" />
                   <th>{t('Work mode')}</th>
+                  <SortHeader sortKey="posted" label="Posting date" />
                   <SortHeader sortKey="recent" label="Searched" />
                   <th>{t('Next step')}</th>
                 </tr>
@@ -280,6 +298,13 @@ export function Jobs() {
             </Button>
           ) : null}
         </>
+      ) : view.posted !== 'all' ? (
+        <div className="empty">
+          <h2>{t('No matching posting dates')}</h2>
+          <Button onClick={() => setView({ posted: 'all', limit: settings.ui.defaults.pageSize })}>
+            {t('Clear posting date filter')}
+          </Button>
+        </div>
       ) : (
         <div className="empty">
           <h2>{t('Room for the right opportunity')}</h2>

@@ -1,4 +1,10 @@
-import { artifactHash, artifactId, attachPDF, researchArtifact } from './artifacts.mjs';
+import {
+  artifactHash,
+  artifactId,
+  attachPDF,
+  researchArtifact,
+  verifyArtifacts,
+} from './artifacts.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename, unlink, lstat } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -923,12 +929,11 @@ export class LocalStore {
     });
   }
   async restore(revision, backup) {
-    validateState(backup);
-    return this.mutate(revision, (s) => ({
-      ...structuredClone(backup),
-      revision: s.revision + 1,
-      updatedAt: now(),
-    }));
+    const snapshot = validateState(structuredClone(backup));
+    return this.mutate(revision, async (s) => {
+      await verifyArtifacts(snapshot, (id) => this.getArtifact(id));
+      return { ...snapshot, revision: s.revision + 1, updatedAt: now() };
+    });
   }
   async mutate(revision, fn) {
     const dir = await this.directory(),

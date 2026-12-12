@@ -101,7 +101,11 @@ export function validateConfiguration(c) {
   text(c.ui.title, 60);
   enumRows(c.ui.navigation, ['jobs', 'tasks', 'research']);
   enumRows(c.ui.decisions, ['review', 'shortlisted', 'applied', 'passed']);
-  enumRows(c.ui.sortOptions, ['recent', 'score', 'company'], ['description', 'direction']);
+  enumRows(
+    c.ui.sortOptions,
+    ['recent', 'posted', 'score', 'company'],
+    ['description', 'direction'],
+  );
   if (c.ui.sortOptions.some((s) => !['asc', 'desc'].includes(s.direction))) fail();
   enumRows(
     c.ui.tools,

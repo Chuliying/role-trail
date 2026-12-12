@@ -349,5 +349,16 @@
   "Use current profile": "Use current profile",
   "Current profile": "Current profile",
   "Fills the form from your saved profile and confirmed experience. You can edit it before queuing.": "Fills the form from your saved profile and confirmed experience. You can edit it before queuing.",
-  "Create your profile before queuing a resume check.": "Create your profile before queuing a resume check."
+  "Create your profile before queuing a resume check.": "Create your profile before queuing a resume check.",
+  "Posting date": "Posting date",
+  "Known posting date": "Known posting date",
+  "Any date": "Any date",
+  "All known posting dates": "All known posting dates",
+  "Past 7 days": "Past 7 days",
+  "Past 30 days": "Past 30 days",
+  "Past 60 days": "Past 60 days",
+  "Newest posting": "Newest posting",
+  "Newest known posting date": "Newest known posting date",
+  "No matching posting dates": "No matching posting dates",
+  "Clear posting date filter": "Clear posting date filter"
 }

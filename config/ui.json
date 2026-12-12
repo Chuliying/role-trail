@@ -48,6 +48,12 @@
       "direction": "desc"
     },
     {
+      "id": "posted",
+      "label": "Newest posting",
+      "description": "Newest known posting date",
+      "direction": "desc"
+    },
+    {
       "id": "score",
       "label": "Highest fit",
       "description": "Highest fit, then search",

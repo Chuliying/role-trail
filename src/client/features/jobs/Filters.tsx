@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useWorkspace, defaultView } from '../../workspace';
 import { t, settings } from '../../domain';
 import { Button, IconButton, paths, Select, useModal } from '../../components/controls';
+import { postingRanges, postingRangeOrder, type PostingRange } from './posting-date';
 export function Filters() {
   const { view, setView } = useWorkspace();
   const [open, setOpen] = useState(false),
     trigger = useRef<HTMLSpanElement>(null);
   const active =
     !!view.query ||
+    view.posted !== defaultView.posted ||
     view.minimum !== defaultView.minimum ||
     view.sort !== defaultView.sort ||
     view.sortDirection !== defaultView.sortDirection;
@@ -116,6 +118,7 @@ function FilterDialog({
           e.preventDefault();
           if (closing) return;
           const next = {
+            posted: draft.posted,
             minimum: draft.minimum,
             sort: draft.sort,
             sortDirection: draft.sortDirection,
@@ -158,6 +161,20 @@ function FilterDialog({
             </Select>
           </label>
           <label className="filter-field">
+            <span>{t('Known posting date')}</span>
+            <Select
+              aria-label={t('Known posting date')}
+              value={draft.posted}
+              onChange={(e) => setDraft({ ...draft, posted: e.target.value as PostingRange })}
+            >
+              {postingRangeOrder.map((value) => (
+                <option key={value} value={value}>
+                  {t(postingRanges[value])}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="filter-field">
             <span>{t('Sort opportunities')}</span>
             <Select
               aria-label={t('Sort opportunities')}
@@ -185,6 +202,7 @@ function FilterDialog({
               setDraft({
                 ...draft,
                 query: '',
+                posted: defaultView.posted,
                 minimum: defaultView.minimum,
                 sort: defaultView.sort,
                 sortDirection: defaultView.sortDirection,

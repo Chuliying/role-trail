@@ -79,6 +79,10 @@ test(
         await store.update(latest.revision, action);
       }
       s = await second.read();
+      const missingBundle = structuredClone(s);
+      missingBundle.runs[0].archiveHash = 'f'.repeat(64);
+      await assert.rejects(store.restore(s.revision, missingBundle), /artifact/i);
+      assert.deepEqual(await second.read(), s);
       const jobId = s.jobs[0].id;
       assert.equal(s.jobs[0].assessment.stale, false);
       s = await store.update(s.revision, draftAction(s, jobId));

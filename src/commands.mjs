@@ -1,4 +1,5 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import { checkedArtifact, referencedArtifacts } from './artifacts.mjs';
 import { resolve, join } from 'node:path';
 import { LocalStore, emptyState, transition, assessmentBinding } from './workbench.mjs';
 import { privateWorkspace } from './onboarding.mjs';
@@ -257,7 +258,13 @@ export async function run(command, args) {
       : new LocalStore(o.workspace);
   let s = await store.read();
   // Existing onboarding profiles become the initial board profile without changing evidence files.
-  if (!s.profile && o.workspace && command !== 'restore' && command !== 'demo') {
+  if (
+    s.revision === 0 &&
+    !s.profile &&
+    o.workspace &&
+    command !== 'restore' &&
+    command !== 'demo'
+  ) {
     try {
       const p = JSON.parse(
         await readFile(join(await privateWorkspace(o.workspace), 'profile.json'), 'utf8'),
@@ -381,17 +388,15 @@ export async function run(command, args) {
   } else if (command === 'backup') {
     const dir = await privateWorkspace(o.output);
     await mkdir(dir, { recursive: true, mode: 0o700 });
+    if ((await readdir(dir)).some((f) => f === 'workspace.json' || f === 'artifacts'))
+      throw Error('Output already has workspace data. Choose a new backup directory.');
+    const ids = referencedArtifacts(s);
+    for (const id of ids) {
+      const bytes = await checkedArtifact(id, (key) => store.getArtifact(key));
+      await privateOutput(join(dir, 'artifacts', id), bytes);
+    }
+    // A failed copy must never leave a manifest claiming the backup is complete.
     await privateOutput(join(dir, 'workspace.json'), JSON.stringify(s));
-    const ids = new Set(
-      [
-        ...s.resumes.flatMap((r) => [r.pdfHash, r.sourceArchive]),
-        ...s.runs.map((r) => r.archiveHash),
-        ...s.capabilities.map((c) => c.legacyArchive),
-        ...(s.migration?.artifacts || []).map((a) => a.hash),
-      ].filter(Boolean),
-    );
-    for (const id of ids)
-      await privateOutput(join(dir, 'artifacts', id), await store.getArtifact(id));
     console.log(JSON.stringify({ revision: s.revision, artifacts: ids.size }));
     return;
   } else if (command === 'pdf-save') {

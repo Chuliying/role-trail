@@ -244,7 +244,8 @@ h1 {
   .job-row td:nth-child(3) {
     display: none;
   }
-  .job-row td:nth-child(4) {
+  .job-row td:nth-child(4),
+  .job-row td:nth-child(5) {
     display: none;
   }
   .job-row .job-summary {
@@ -274,7 +275,7 @@ h1 {
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
-  .job-row td:nth-child(5) {
+  .job-row td:last-child {
     grid-column: 1 / -1;
     grid-row: 4;
     margin: 4px calc(-1 * var(--card-gutter)) calc(-1 * var(--card-gutter));
