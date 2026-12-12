@@ -148,6 +148,12 @@ export const settings = {
         direction: 'desc',
       },
       {
+        id: 'posted',
+        label: 'Newest posting',
+        description: 'Newest known posting date',
+        direction: 'desc',
+      },
+      {
         id: 'score',
         label: 'Highest fit',
         description: 'Highest fit, then search',
@@ -674,6 +680,17 @@ export const settings = {
         'Fills the form from your saved profile and confirmed experience. You can edit it before queuing.',
       'Create your profile before queuing a resume check.':
         'Create your profile before queuing a resume check.',
+      'Posting date': 'Posting date',
+      'Known posting date': 'Known posting date',
+      'Any date': 'Any date',
+      'All known posting dates': 'All known posting dates',
+      'Past 7 days': 'Past 7 days',
+      'Past 30 days': 'Past 30 days',
+      'Past 60 days': 'Past 60 days',
+      'Newest posting': 'Newest posting',
+      'Newest known posting date': 'Newest known posting date',
+      'No matching posting dates': 'No matching posting dates',
+      'Clear posting date filter': 'Clear posting date filter',
     },
     'zh-TW': {
       'View full research': '完整搜尋紀錄',
@@ -1063,6 +1080,17 @@ export const settings = {
       'Fills the form from your saved profile and confirmed experience. You can edit it before queuing.':
         '用已儲存的個人資料與已確認的經歷填入表單，送出前可以修改。',
       'Create your profile before queuing a resume check.': '請先建立個人資料，再送出履歷健檢。',
+      'Posting date': '上架時間',
+      'Known posting date': '已知上架時間',
+      'Any date': '不限',
+      'All known posting dates': '所有已知上架日期',
+      'Past 7 days': '近 7 天',
+      'Past 30 days': '近 30 天',
+      'Past 60 days': '近 60 天',
+      'Newest posting': '最新上架優先',
+      'Newest known posting date': '依已知上架日期由新到舊',
+      'No matching posting dates': '沒有符合目前篩選條件的已知上架職缺',
+      'Clear posting date filter': '清除上架時間篩選',
     },
   },
 };

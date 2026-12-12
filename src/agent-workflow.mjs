@@ -126,7 +126,8 @@ export function checkWork(s, p, runId) {
   const issues = [],
     add = (code, detail) => issues.push({ code, detail });
   const b = p.baseline;
-  if (hash(s.profile) !== b.profileHash)
+  const profileMatches = hash(s.profile) === b.profileHash;
+  if (!profileMatches)
     add(
       'profile_changed',
       'Read the new preferences and reconcile the work; do not silently rebase the packet.',
@@ -146,11 +147,25 @@ export function checkWork(s, p, runId) {
       'Personal records changed during the run. Check whether the user changed them; never restore an old snapshot over them.',
     );
   const run = s.runs.find((r) => r.id === runId);
+  let allSourcesSearched = false;
   if (p.mode === 'daily') {
-    if (!run || b.runIds.includes(runId))
-      add('run_missing', 'A new persisted research run is required.');
-    for (const source of p.sources)
-      if (!run?.coverage.some((c) => c.source === source)) add('coverage_missing', source);
+    const expected = new Set(s.profile?.platforms || []);
+    const sourcesMatch =
+      expected.size > 0 &&
+      expected.size === p.sources.length &&
+      [...expected].every((source) => p.sources.includes(source));
+    if (profileMatches && !sourcesMatch)
+      add('sources_changed', 'Read a new packet with the selected profile sources.');
+    const fresh = !!run && !b.runIds.includes(runId);
+    if (!fresh) add('run_missing', 'A new persisted research run is required.');
+    else if (run.kind !== 'daily')
+      add('run_not_daily', 'Use the final daily research run after reviewing the collected data.');
+    allSourcesSearched = fresh && run.kind === 'daily' && profileMatches && sourcesMatch;
+    for (const source of p.sources) {
+      const rows = run?.coverage.filter((c) => c.source === source) || [];
+      if (!rows.length) add('coverage_missing', source);
+      if (!rows.length || rows.some((c) => c.status !== 'searched')) allSourcesSearched = false;
+    }
     const candidates = s.jobs.filter(
       (j) => active(s, j) && (!b.jobIds.includes(j.id) || j.assessment?.stale),
     );
@@ -179,12 +194,7 @@ export function checkWork(s, p, runId) {
     readyForReview: issues.length === 0,
     issues,
     sourceLimitations,
-    allSourcesSearched:
-      p.mode === 'daily' &&
-      !!run &&
-      p.sources.every((source) =>
-        run.coverage.some((c) => c.source === source && c.status === 'searched'),
-      ),
+    allSourcesSearched,
     shortlisted: selected.map(({ jobId, needsResume, needsPreparation }) => ({
       jobId,
       needsResume,

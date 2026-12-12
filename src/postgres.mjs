@@ -1,4 +1,10 @@
-import { artifactHash, artifactId, attachPDF, researchArtifact } from './artifacts.mjs';
+import {
+  artifactHash,
+  artifactId,
+  attachPDF,
+  researchArtifact,
+  verifyArtifacts,
+} from './artifacts.mjs';
 import pg from 'pg';
 import { emptyState, validateState, transition, now } from './workbench.mjs';
 export class PostgresStore {
@@ -47,8 +53,8 @@ export class PostgresStore {
     );
     return id;
   }
-  async getArtifact(id) {
-    const r = await this.pool.query('SELECT bytes FROM role_trail_artifacts WHERE hash=$1', [
+  async getArtifact(id, client = this.pool) {
+    const r = await client.query('SELECT bytes FROM role_trail_artifacts WHERE hash=$1', [
       artifactId(id),
     ]);
     if (!r.rows.length) throw Error('Artifact not found');
@@ -62,12 +68,11 @@ export class PostgresStore {
     });
   }
   async restore(revision, backup) {
-    validateState(backup);
-    return this.mutate(revision, (s) => ({
-      ...structuredClone(backup),
-      revision: s.revision + 1,
-      updatedAt: now(),
-    }));
+    const snapshot = validateState(structuredClone(backup));
+    return this.mutate(revision, async (s, client) => {
+      await verifyArtifacts(snapshot, (id) => this.getArtifact(id, client));
+      return { ...snapshot, revision: s.revision + 1, updatedAt: now() };
+    });
   }
   async mutate(revision, fn) {
     const c = await this.pool.connect();

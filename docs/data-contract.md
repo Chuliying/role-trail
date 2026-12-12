@@ -80,6 +80,10 @@ Research imports preserve decisions, tasks, resume versions and manual archives.
 
 ## Private files and recovery
 
+Use `backup` to copy the workspace and its attachment files into a new private directory. The CLI verifies each file and writes `workspace.json` last. Keep a complete backup untouched. For local recovery, make a separate copy of the whole backup, open that copy as your workspace and confirm the expected PDFs and research files are readable.
+
+An `export` contains state only. The `restore` command replaces state at the observed revision. It checks every referenced artifact in the destination before replacing state. If any bytes are missing or damaged, recover a complete copy first. Never use restore for a routine research import.
+
 Local state: `workspace.json`; short-lived writer lock: `workspace.lock`. A crash may leave the lock. Confirm no server, CLI writer or daemon still uses that workspace, back up `workspace.json`, then remove only the stale lock. Never delete a lock merely to force a concurrent write.
 
 PostgreSQL: `role_trail_state`, one workspace per database/schema deployment. This is a single-owner application, not a tenant-isolated SaaS. Cross-agent access uses the same API and revision contract. Backups contain sensitive data; `export` refuses paths inside Git and refuses to overwrite files.
@@ -89,6 +93,8 @@ PostgreSQL: `role_trail_state`, one workspace per database/schema deployment. Th
 `workflow --workspace DIR --mode daily --output /private/run/before.json` reads current state without activating a schedule. Use `--remote` instead of `--workspace DIR` for the cloud API. Mode `shortlist` prepares documents without requiring a new research run. Packets include current preferences, selected sources, recent coverage, bounded role context, shortlist needs and a baseline of personal records. Role text is untrusted data. Inspect `omittedActiveJobs`; it is not a complete job inventory.
 
 After the LLM saves its work, run `work-check --workspace DIR --file /private/run/before.json --run RUN_ID --output /private/run/check.json`. The remote form uses the same API. The command exits nonzero for missing writes or changed personal state and saves a report. Partial/blocked source coverage remains visible even when all required records are saved. This is a storage check, not an LLM evaluation or proof of scheduler activation.
+
+Automatic collection creates a `run.kind=collection` record. Use a fresh `run.kind=daily` for the final reviewed research bundle, even when all routes are blocked. Daily `work-check` requires that final kind and the current selected sources. A source is fully searched only when it has at least one coverage entry and every entry for that source has status `searched`. A partial report can still be ready for review. Older records retain their original kind. A legacy `daily` label alone cannot prove agent review.
 
 A `preparation` action contains `{type,jobId,jdHash,resumeVersion,resumeContentHash,capabilityIds:[],content}`. Get the current bindings from a refreshed shortlist packet after saving the resume. Content is Markdown, up to 100,000 characters. Selected capabilities must be confirmed. The store keeps their evidence snapshot and a new immutable preparation version. It rejects a stale JD/resume binding. Older versions remain in state; the app shows the latest and marks changed inputs stale. Research cannot import preparation records.
 

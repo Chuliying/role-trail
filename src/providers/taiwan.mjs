@@ -176,12 +176,12 @@ async function indeedBridge(query, env, location) {
   );
   return JSON.parse(stdout);
 }
-function usableRecords(rows, parse, attempt) {
+function usableRecords(rows, parse, attempt, limit = 10) {
   if (!Array.isArray(rows)) throw Error('provider schema missing records');
   parse([]); // Validate envelope/errors even when the response has no rows.
   const jobs = [];
   attempt.rejected = 0;
-  for (const row of rows.slice(0, 10)) {
+  for (const row of rows.slice(0, limit)) {
     try {
       jobs.push(...parse([row]));
     } catch {
@@ -191,6 +191,17 @@ function usableRecords(rows, parse, attempt) {
   if (attempt.rejected && !jobs.length) throw Error('no usable provider records');
   return jobs;
 }
+export function parseGooglePage(payload) {
+  const attempt = {};
+  const candidates = usableRecords(
+    googleEmpty(payload) ? [] : payload?.jobs_results,
+    (rows) => parseGoogleJobs({ ...payload, jobs_results: rows }),
+    attempt,
+    20,
+  );
+  return { candidates, rejected: attempt.rejected };
+}
+
 export async function collectProviders({
   query,
   googleQuery = query,

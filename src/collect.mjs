@@ -1,7 +1,7 @@
 import { parseWwrRSS, wwrFeedURL } from './providers/we-work-remotely.mjs';
 import { htmlToMarkdown as plain } from './jd-content.mjs';
 import { parseCompanies, parseJobs } from './providers/job-frog.mjs';
-import { collectProviders, parseGoogleJobs } from './providers/taiwan.mjs';
+import { collectProviders, parseGooglePage } from './providers/taiwan.mjs';
 import { randomUUID } from 'node:crypto';
 import { normalizeJob, now } from './workbench.mjs';
 const hosts = new Set([
@@ -308,7 +308,9 @@ export async function collect(
         if (f.country) u.searchParams.set('gl', f.country);
         const data = await get(u.href);
         pages++;
-        for (const j of parseGoogleJobs(data).slice(0, 20))
+        const page = parseGooglePage(data);
+        screened += page.rejected;
+        for (const j of page.candidates)
           add({
             company: j.company,
             title: j.title,
@@ -359,7 +361,7 @@ export async function collect(
   return {
     run: {
       id: 'search-' + randomUUID(),
-      kind: 'daily',
+      kind: 'collection',
       startedAt: stamp,
       finishedAt: now(),
       coverage,

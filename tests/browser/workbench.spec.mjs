@@ -450,6 +450,15 @@ test('converted installation keeps approved PDF access, shared todos and histori
   const { convertLegacy } = await import('../../src/legacy-migration.mjs');
   const converted = convertLegacy(legacyFixture(), {});
   const before = await (await page.request.get('/api/state')).json();
+  const incomplete = structuredClone(converted.state);
+  incomplete.resumes[0].pdfHash = 'f'.repeat(64);
+  const rejected = await page.request.post('/api/restore', {
+    headers: { 'X-Role-Trail': '1' },
+    data: { revision: before.revision, state: incomplete },
+  });
+  expect(rejected.status()).toBe(400);
+  expect((await rejected.json()).error).toMatch(/artifact/i);
+  expect(await (await page.request.get('/api/state')).json()).toEqual(before);
   const saved = await page.request.post('/api/restore', {
     headers: { 'X-Role-Trail': '1' },
     data: { revision: before.revision, state: converted.state },
@@ -458,6 +467,9 @@ test('converted installation keeps approved PDF access, shared todos and histori
   let state = await saved.json();
   const r = state.resumes[0],
     pdf = converted.artifacts.find((x) => x.hash === r.pdfHash).bytes;
+  const original = await page.request.get('/api/resume?job=' + r.jobId + '&version=1&format=pdf');
+  expect(original.ok()).toBeTruthy();
+  expect(await original.body()).toEqual(pdf);
   const attached = await page.request.post('/api/pdf', {
     headers: { 'X-Role-Trail': '1' },
     data: {

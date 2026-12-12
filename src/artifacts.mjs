@@ -36,3 +36,37 @@ export function researchArtifact(action) {
     ? Buffer.from(JSON.stringify({ run: action.run, jobs: action.jobs }))
     : null;
 }
+
+// Restore is state-only. The destination must already contain the referenced bytes.
+export function referencedArtifacts(state) {
+  const values = [
+    ...state.resumes.flatMap((r) => [r.pdfHash, r.sourceArchive]),
+    ...state.runs.map((r) => r.archiveHash),
+    ...state.capabilities.map((c) => c.legacyArchive),
+    ...(state.migration?.artifacts || []).map((a) => a.hash),
+  ];
+  return new Set(
+    values
+      .filter((v) => v != null)
+      .map((v) => {
+        if (typeof v !== 'string') throw Error('Invalid artifact identity');
+        return artifactId(v);
+      }),
+  );
+}
+export async function checkedArtifact(id, load) {
+  let data;
+  try {
+    data = await load(id);
+  } catch (error) {
+    if (error.code === 'ENOENT')
+      throw Error('Missing artifact. Use a complete backup with its artifacts directory.');
+    throw error;
+  }
+  if (!Buffer.isBuffer(data) || artifactHash(data) !== id)
+    throw Error('Corrupt artifact. Check the original backup.');
+  return data;
+}
+export async function verifyArtifacts(state, load) {
+  for (const id of referencedArtifacts(state)) await checkedArtifact(id, load);
+}
